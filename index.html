@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>冬至星冕 · 2026 极光圣境与圣诞记忆画廊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="gold">
+  <!-- Full-bleed 3D Interactive Canvas -->
+  <canvas id="scene" aria-label="交互式 3D 茂密光影圣诞树与记忆相册画布"></canvas>
+
+  <!-- Hidden Local Photo Picker (supports multiple images) -->
+  <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+
+  <!-- Drag & Drop Photo Overlay -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-box">
+      <div class="drop-title">松手将照片挂上圣诞树枝头</div>
+      <div class="drop-sub">支持 JPG / PNG / WebP，支持一次拖入多张回忆相片</div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Header -->
+  <header class="hud-header" id="hudHeader">
+    <div class="brand-block">
+      <div class="title-row">
+        <h1 class="site-title">冬至星冕</h1>
+        <span class="year-badge">2026 · 极光圣境</span>
+      </div>
+      <p class="site-hint" id="siteHint">拖动 360° 旋转 · 悬停照片自动停留，点击放大细看 · 支持拖入本地照片挂上树枝 · 点击夜空绽放烟花</p>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-chip" id="studioToggleBtn" type="button" title="打开光影控制台 (C)" aria-expanded="false" aria-controls="studioDrawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        <span>光影控制台</span>
+      </button>
+
+      <button class="icon-chip" id="zenToggleBtn" type="button" title="沉浸模式 (H)" aria-label="切换沉浸模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>沉浸</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Zen Restore Button -->
+  <button class="zen-restore" id="zenRestoreBtn" type="button" aria-label="退出沉浸模式">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+    <span>显示控制栏</span>
+  </button>
+
+  <!-- Right-Side Collapsible Light & Scene Studio Drawer -->
+  <aside class="studio-drawer" id="studioDrawer" aria-hidden="true" aria-label="光影与场景控制台">
+    <div class="drawer-head">
+      <div>
+        <h2>光影控制台</h2>
+        <p class="drawer-sub">调控灯效节目、圣诞画廊与天象细节</p>
+      </div>
+      <button class="close-btn" id="closeDrawerBtn" type="button" aria-label="收起控制台">×</button>
+    </div>
+
+    <div class="drawer-scroll">
+      <!-- Light Show Programs -->
+      <section class="drawer-section">
+        <h3 class="section-title">灯效节目</h3>
+        <div class="chip-grid" id="lightShowGroup">
+          <button class="mode-chip active" data-show="breathing" type="button">星河呼吸</button>
+          <button class="mode-chip" data-show="spiral" type="button">螺旋流光</button>
+          <button class="mode-chip" data-show="cascade" type="button">极光瀑布</button>
+          <button class="mode-chip" data-show="symphony" type="button">交响律动</button>
+          <button class="mode-chip" data-show="firefly" type="button">萤火梦境</button>
+          <button class="mode-chip" data-show="neon" type="button">星尘霓虹</button>
+        </div>
+      </section>
+
+      <!-- Magic Triggers -->
+      <section class="drawer-section">
+        <h3 class="section-title">奇观与物理互动</h3>
+        <div class="magic-grid">
+          <button class="magic-btn" id="fireworkSalvoBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>盛放冬夜烟花</span>
+          </button>
+          <button class="magic-btn" id="trainWhistleBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>火车鸣笛喷汽</span>
+          </button>
+          <button class="magic-btn" id="meteorShowerBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>召唤流星雨</span>
+          </button>
+          <button class="magic-btn" id="auroraWaveBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>星冠极光潮</span>
+          </button>
+          <button class="magic-btn" id="openGiftsBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>开启圣诞礼盒</span>
+          </button>
+          <button class="magic-btn" id="windGustBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>冬夜狂风拂过</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Photo Gallery Quick Actions -->
+      <section class="drawer-section">
+        <h3 class="section-title">树上照片画廊</h3>
+        <div class="magic-grid">
+          <button class="magic-btn" id="drawerAddPhotoBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>上传挂新照片</span>
+          </button>
+          <button class="magic-btn" id="drawerBrowsePhotoBtn" type="button">
+            <span class="magic-dot"></span>
+            <span>放大浏览相册</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Precision Sliders -->
+      <section class="drawer-section">
+        <h3 class="section-title">实时参数</h3>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>风力风向 (物理风场)</span>
+            <span class="slider-val" id="windVal">微风 +0.3</span>
+          </div>
+          <input type="range" id="windSlider" min="-2.2" max="2.2" step="0.1" value="0.3" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>蒸汽火车油门</span>
+            <span class="slider-val" id="trainThrottleVal">1.0×</span>
+          </div>
+          <input type="range" id="trainThrottleSlider" min="0" max="2.5" step="0.1" value="1" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>树身旋转速度</span>
+            <span class="slider-val" id="spinVal">1.0×</span>
+          </div>
+          <input type="range" id="spinSlider" min="0" max="3" step="0.1" value="1" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>辉光强度</span>
+            <span class="slider-val" id="bloomVal">1.15×</span>
+          </div>
+          <input type="range" id="bloomSlider" min="0.5" max="1.8" step="0.05" value="1.15" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>风雪强度</span>
+            <span class="slider-val" id="snowVal">细雪</span>
+          </div>
+          <input type="range" id="snowSlider" min="0" max="3" step="1" value="1" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta">
+            <span>景深缩放</span>
+            <span class="slider-val" id="zoomVal">100%</span>
+          </div>
+          <input type="range" id="zoomSlider" min="0.72" max="1.45" step="0.02" value="1" />
+        </label>
+      </section>
+
+      <!-- Scene Layer Toggles -->
+      <section class="drawer-section">
+        <h3 class="section-title">场景图层</h3>
+        <div class="toggle-list">
+          <label class="switch-row">
+            <span>树上记忆相框</span>
+            <input type="checkbox" id="togglePhotos" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <label class="switch-row">
+            <span>绕树圣诞小火车</span>
+            <input type="checkbox" id="toggleTrain" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <label class="switch-row">
+            <span>丁达尔圣光束</span>
+            <input type="checkbox" id="toggleRays" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <label class="switch-row">
+            <span>雪岭教堂与森林小镇</span>
+            <input type="checkbox" id="toggleVillage" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <label class="switch-row">
+            <span>环树光翼萤火虫</span>
+            <input type="checkbox" id="toggleFireflies" checked />
+            <span class="switch-pill"></span>
+          </label>
+          <label class="switch-row">
+            <span>冰湖镜面反射</span>
+            <input type="checkbox" id="toggleMirror" checked />
+            <span class="switch-pill"></span>
+          </label>
+        </div>
+      </section>
+
+      <div class="drawer-footer">
+        <button class="subtle-btn" id="resetSceneBtn" type="button">重置视角与参数</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Wish / Photo Hover Tooltip -->
+  <div class="wish-tooltip" id="wishTooltip" role="tooltip" aria-hidden="true">
+    <span class="wish-tooltip-dot" id="wishTooltipDot"></span>
+    <div class="wish-tooltip-body">
+      <div class="wish-tooltip-text" id="wishTooltipText"></div>
+      <div class="wish-tooltip-meta" id="wishTooltipMeta"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Photo Zoom Showcase Lightbox (Select & Pause to Inspect!) -->
+  <div class="photo-modal" id="photoModal" aria-hidden="true">
+    <div class="photo-showcase" role="dialog" aria-labelledby="photoTitleInput">
+      <div class="photo-topbar">
+        <span class="photo-badge" id="photoCounter">记忆相片 1 / 4</span>
+        <div class="photo-top-actions">
+          <button class="photo-mini-btn" id="photoAddMoreBtn" type="button">+ 挂更多照片</button>
+          <button class="photo-mini-btn danger" id="photoDeleteBtn" type="button" hidden>取下相片</button>
+          <button class="close-btn" id="closePhotoBtn" type="button" aria-label="关闭放大相框">×</button>
+        </div>
+      </div>
+
+      <div class="photo-stage">
+        <button class="photo-nav prev" id="photoPrevBtn" type="button" aria-label="上一张照片">‹</button>
+        <div class="polaroid-frame">
+          <img id="photoShowcaseImg" src="" alt="圣诞树挂饰照片放大预览" />
+        </div>
+        <button class="photo-nav next" id="photoNextBtn" type="button" aria-label="下一张照片">›</button>
+      </div>
+
+      <div class="photo-caption-bar">
+        <input
+          type="text"
+          id="photoTitleInput"
+          class="photo-title-input"
+          maxlength="40"
+          placeholder="点击可修改这张相片的圣诞标题..."
+        />
+        <span class="photo-pause-hint">树身已为你暂停旋转，关闭后恢复</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wish Composer Popover -->
+  <div class="wish-modal" id="wishModal" aria-hidden="true">
+    <div class="wish-card" role="dialog" aria-labelledby="wishDialogTitle">
+      <div class="wish-card-head">
+        <h2 id="wishDialogTitle">挂上一盏圣诞心愿灯</h2>
+        <button class="close-btn" id="closeWishBtn" type="button" aria-label="关闭心愿窗口">×</button>
+      </div>
+      <p class="wish-card-desc">写下一句冬日祝福或新年期许，它将化作带星环的流光灯缓缓升起并点亮枝头。</p>
+      <form id="wishForm" autocomplete="off">
+        <div class="input-group">
+          <input
+            type="text"
+            id="wishInput"
+            maxlength="36"
+            placeholder="例如：愿新的一年顺遂常乐、星河常明"
+            required
+          />
+          <button type="button" class="inspire-btn" id="inspireWishBtn" title="随机灵感">灵感</button>
+        </div>
+        <div class="wish-row">
+          <div class="lantern-colors" role="radiogroup" aria-label="选择心愿灯色彩">
+            <button type="button" class="color-dot active" data-color="#F7D288" style="--dot:#F7D288" aria-label="香槟金"></button>
+            <button type="button" class="color-dot" data-color="#FF6B81" style="--dot:#FF6B81" aria-label="玫瑰红"></button>
+            <button type="button" class="color-dot" data-color="#6EE7F5" style="--dot:#6EE7F5" aria-label="冰川青"></button>
+            <button type="button" class="color-dot" data-color="#C4B5FD" style="--dot:#C4B5FD" aria-label="星云紫"></button>
+            <button type="button" class="color-dot" data-color="#6EE7B7" style="--dot:#6EE7B7" aria-label="极光绿"></button>
+          </div>
+          <button type="submit" class="primary-btn">点亮升空</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Glass Control Dock -->
+  <nav class="control-dock" id="controlDock" aria-label="圣诞树主控制栏">
+    <!-- Morph Mode Segment -->
+    <div class="dock-segment" role="group" aria-label="3D 形态切换">
+      <button class="seg-btn active" data-mode="tree" type="button">圣树</button>
+      <button class="seg-btn" data-mode="nebula" type="button">星云</button>
+      <button class="seg-btn" data-mode="crystal" type="button">雪冠</button>
+      <button class="seg-btn" data-mode="heart" type="button">星心</button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <!-- Theme Palette Orbs -->
+    <div class="theme-orbs" role="group" aria-label="光影主题">
+      <button class="theme-orb active" data-theme="gold" type="button" title="暖金冬夜" aria-label="暖金冬夜"></button>
+      <button class="theme-orb" data-theme="aurora" type="button" title="冰川极光" aria-label="冰川极光"></button>
+      <button class="theme-orb" data-theme="rose" type="button" title="玫瑰香槟" aria-label="玫瑰香槟"></button>
+      <button class="theme-orb" data-theme="crimson" type="button" title="圣诞经典" aria-label="圣诞经典"></button>
+      <button class="theme-orb" data-theme="cyber" type="button" title="赛博极夜" aria-label="赛博极夜"></button>
+    </div>
+
+    <span class="dock-divider" aria-hidden="true"></span>
+
+    <!-- Interactive Actions -->
+    <div class="dock-actions">
+      <button class="dock-btn" id="musicBtn" type="button" title="开启八音盒 (M)">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span id="musicLabel">八音盒</span>
+      </button>
+
+      <button class="dock-btn dock-btn-icon-only" id="nextSongBtn" type="button" title="切换下一首乐曲" aria-label="切换下一首乐曲">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="5 4 15 12 5 20 5 4" />
+          <line x1="19" y1="5" x2="19" y2="19" />
+        </svg>
+      </button>
+
+      <button class="dock-btn accent-btn" id="photoDockBtn" type="button" title="上传或查看树上相片">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+        <span>挂照片</span>
+        <span class="wish-count" id="photoCount">4</span>
+      </button>
+
+      <button class="dock-btn" id="wishBtn" type="button" title="挂上心愿灯">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" />
+        </svg>
+        <span>许愿</span>
+        <span class="wish-count" id="wishCount">3</span>
+      </button>
+
+      <button class="dock-btn" id="fireworkBtn" type="button" title="盛放圣诞烟花 (F)">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" />
+        </svg>
+        <span>烟花</span>
+      </button>
+
+      <button class="dock-btn" id="snapshotBtn" type="button" title="保存高清圣诞明信片">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <circle cx="12" cy="13" r="4" />
+        </svg>
+        <span>留影</span>
+      </button>
+    </div>
+  </nav>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
